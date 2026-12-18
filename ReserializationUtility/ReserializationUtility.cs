@@ -10,6 +10,9 @@ using System.Diagnostics;
 using Debug = UnityEngine.Debug;
 using Object = UnityEngine.Object;
 
+#if UNITY_6000_5_OR_NEWER
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
 public class ReserializationUtility
 {
     private const string NEVER_ASK_PROJECT_KEY = "ReserializationUtility_SkipReserializeProjectDialog";
@@ -28,7 +31,10 @@ public class ReserializationUtility
     {
         if (!GetConfirmation("Reserialize Project?",
             "Rewrites all files in Assets/ and Packages/. May take a while and cause massive VCS noise.",
-            NEVER_ASK_PROJECT_KEY)) return;
+            NEVER_ASK_PROJECT_KEY))
+        {
+            return;
+        }
 
         Stopwatch sw = Stopwatch.StartNew();
         EditorUtility.DisplayProgressBar("Reserializing Project", "Processing...", 0.5f);
@@ -59,13 +65,16 @@ public class ReserializationUtility
     {
         if (!GetConfirmation("Reserialize Supported Assets?",
             $"Rewrites supported files in Assets/. May take a while and cause massive VCS noise.\nSupported: {string.Join(", ", SUPPORTED_TYPES)}",
-            NEVER_ASK_SUPPORTED_KEY)) return;
+            NEVER_ASK_SUPPORTED_KEY))
+        {
+            return;
+        }
 
         string[] guids = AssetDatabase.FindAssets("", new[] { "Assets" });
         IEnumerable<string> paths = guids
             .Distinct()
             .Select(AssetDatabase.GUIDToAssetPath);
-            
+
         ReserializeAssets(paths);
     }
 
