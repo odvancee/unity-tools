@@ -32,7 +32,7 @@ public static class CreateFile
         string folderPath = GetSelectedPath();
         string filePath = Path.Combine(folderPath, fileName);
         CreateFileAction.Content = content;
-        
+
         ProjectWindowUtil.StartNameEditingIfProjectWindowExists(
             0,
             ScriptableObject.CreateInstance<CreateFileAction>(),
@@ -51,9 +51,9 @@ public static class CreateFile
         string path = AssetDatabase.GetAssetPath(selectedObject);
 
         if (string.IsNullOrEmpty(path)) return "Assets";
-            
-        if (Directory.Exists(path)) return path;
-            
+
+        if (AssetDatabase.IsValidFolder(path)) return path;
+
         return Path.GetDirectoryName(path);
     }
 
