@@ -4,8 +4,15 @@
 #if UNITY_EDITOR
 using System.IO;
 using UnityEditor;
-using UnityEditor.ProjectWindowCallback;
 using UnityEngine;
+
+#if UNITY_6000_4_OR_NEWER
+using AssetCreationAction = UnityEditor.ProjectWindowCallback.AssetCreationEndAction;
+using ObjectId = UnityEngine.EntityId;
+#else
+using AssetCreationAction = UnityEditor.ProjectWindowCallback.EndNameEditAction;
+using ObjectId = System.Int32;
+#endif
 
 public static class CreateFile
 {
@@ -31,15 +38,12 @@ public static class CreateFile
     {
         string folderPath = GetSelectedPath();
         string filePath = Path.Combine(folderPath, fileName);
-        CreateFileAction.Content = content;
+
+        CreateFileAction action = ScriptableObject.CreateInstance<CreateFileAction>();
+        action.Content = content;
 
         ProjectWindowUtil.StartNameEditingIfProjectWindowExists(
-            0,
-            ScriptableObject.CreateInstance<CreateFileAction>(),
-            filePath,
-            null,
-            null
-        );
+            default(ObjectId), action, filePath, null, null);
     }
 
     private static string GetSelectedPath()
@@ -57,10 +61,11 @@ public static class CreateFile
         return Path.GetDirectoryName(path);
     }
 
-    private sealed class CreateFileAction : EndNameEditAction
+    private sealed class CreateFileAction : AssetCreationAction
     {
-        public static string Content;
-        public override void Action(int instanceId, string pathName, string resourceFile)
+        public string Content;
+
+        public override void Action(ObjectId objectId, string pathName, string resourceFile)
         {
             File.WriteAllText(pathName, Content);
             AssetDatabase.ImportAsset(pathName);
