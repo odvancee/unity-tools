@@ -30,6 +30,9 @@ public class EditorWindowUtility
 }
 
 [InitializeOnLoad]
+#if UNITY_6000_5_OR_NEWER
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
 public static class EditorWindowHistory
 {
     private static Stack<Type> closedWindows = new Stack<Type>();
