@@ -7,6 +7,9 @@ using UnityEditor;
 using UnityEngine;
 
 [InitializeOnLoad, ExecuteAlways, DisallowMultipleComponent, AddComponentMenu("")]
+#if UNITY_6000_5_OR_NEWER
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
 public class Separator : MonoBehaviour
 {
     private static readonly string DEFAULT_NAME = "SEPARATOR";
