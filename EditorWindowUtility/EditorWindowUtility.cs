@@ -15,11 +15,10 @@ public class EditorWindowUtility
     {
         EditorWindow window = EditorWindow.focusedWindow;
 
-        if (window != null)
-        {
-            EditorWindowHistory.RegisterClosed(window);
-            EditorWindow.focusedWindow.Close();
-        }
+        if (window == null || EditorWindowHistory.IsProtected(window)) return;
+
+        EditorWindowHistory.RegisterClosed(window);
+        window.Close();
     }
 
     [Shortcut("Window/Reopen Tab", KeyCode.T, ShortcutModifiers.Control | ShortcutModifiers.Shift)]
@@ -35,6 +34,7 @@ public class EditorWindowUtility
 #endif
 public static class EditorWindowHistory
 {
+    private static readonly HashSet<string> PROTECTED_WINDOWS = new HashSet<string> { "MainToolbarWindow" };
     private static Stack<Type> closedWindows = new Stack<Type>();
 
     public static void RegisterClosed(EditorWindow window)
@@ -49,5 +49,7 @@ public static class EditorWindowHistory
         Type type = closedWindows.Pop();
         EditorWindow.GetWindow(type);
     }
+
+    public static bool IsProtected(EditorWindow window) => PROTECTED_WINDOWS.Contains(window.GetType().Name);
 }
 #endif
